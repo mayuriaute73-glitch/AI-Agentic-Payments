@@ -1,0 +1,29 @@
+import fs from 'fs';
+import { extract } from './extract.js';
+import { decide } from './policy.js';
+
+const clean = v => String(v ?? '').trim().toLowerCase();
+
+export async function run(file) {
+const db = JSON.parse(fs.readFileSync('data.json', 'utf8'));
+
+const inv = await extract(file);
+const supplier = db.suppliers.find(x => clean(x.name) === clean(inv.vendorName));
+const po = db.pos.find(p => p.poNo === inv.poNo && p.supplier === supplier?.name);
+const duplicate = db.payments.some(p =>
+  p.supplier === supplier?.name && clean(p.invoiceNo) === clean(inv.invoiceNo));
+const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+const paidThisWeek = db.payments.filter(p => p.at > weekAgo).reduce((t, p) => t + p.amount, 0);
+
+const result = decide({ inv, supplier, po, duplicate, paidThisWeek, s: db.settings });
+
+if (result.decision === 'PAY') {
+  db.payments.push({ supplier: supplier.name, invoiceNo: inv.invoiceNo, amount: inv.amount,
+    payee: supplier.upi, ref: 'MOCK-' + Date.now(), at: Date.now() });
+  db.settings.cashBalance -= inv.amount;
+}
+db.log.push({ id: Date.now(), supplier: supplier?.name, invoiceNo: inv.invoiceNo,
+  amount: inv.amount, ...result });
+fs.writeFileSync('data.json', JSON.stringify(db, null, 2));
+return result;
+}
