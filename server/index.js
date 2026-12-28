@@ -48,7 +48,7 @@ app.post('/api/invoices/:id/:action', (req, res) => {
       return res.status(409).json({ error: 'Already paid' });
 
     db.payments.push({ supplier: item.supplier, invoiceNo: item.invoiceNo, amount: item.amount,
-      payee: supplier.upi, ref: 'MOCK-' + Date.now(), at: Date.now() });
+      poNo: item.poNo, payee: supplier.upi, ref: 'MOCK-' + Date.now(), at: Date.now() });
     db.settings.cashBalance -= item.amount;
     item.decision = 'APPROVED';
   } else {
