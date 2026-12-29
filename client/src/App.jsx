@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 const API = 'http://localhost:3000/api/invoices';
 
@@ -35,7 +35,18 @@ export default function App() {
     }
   }
 
-  useEffect(() => { load(); }, []);
+  async function load() {
+    try {
+      const res = await fetch(API, { headers: { 'x-owner-pin': pin } });
+      const data = await res.json();
+      if (!res.ok) {
+        setBills([]);
+        setMessage(data.error);
+      } else setBills(data.reverse());
+    } catch {
+      setMessage('Cannot reach the server. Is "node index.js" running?');
+    }
+  }
 
   async function upload() {
     if (!file) return setMessage('Choose a bill first');
@@ -64,7 +75,7 @@ export default function App() {
       url += '?called=yes';
     }
     try {
-      const res = await fetch(url, { method: 'POST', headers: { 'x-owner-pin': pin } });
+      const res = await fetch(API, { method: 'POST', headers: { 'x-owner-pin': pin }, body: form });
       const data = await res.json();
       if (!res.ok) setMessage(data.error);
       else setResult(null);
@@ -84,7 +95,7 @@ export default function App() {
 
         <section className="space-y-3 rounded-xl bg-white p-4 shadow">
           <h2 className="font-semibold">Upload supplier bill</h2>
-            <label className="block cursor-pointer rounded-xl border-2 border-dashed border-indigo-400 bg-indigo-50 p-6 text-center hover:bg-indigo-100">
+          <label className="block cursor-pointer rounded-xl border-2 border-dashed border-indigo-400 bg-indigo-50 p-6 text-center hover:bg-indigo-100">
             <span className="block text-lg font-semibold text-indigo-700">
               📄 {file ? file.name : 'Click here to choose a bill'}
             </span>
@@ -107,10 +118,15 @@ export default function App() {
           {message && <p className="text-red-600">{message}</p>}
         </section>
 
-        <section className="space-y-3 rounded-xl bg-white p-4 shadow">
-          <h2 className="font-semibold">History and approvals</h2>
+        <section className="flex gap-2 rounded-xl bg-white p-4 shadow">
           <input type="password" placeholder="Owner PIN" value={pin}
             onChange={e => setPin(e.target.value)} className="rounded border px-2 py-1" />
+          <button onClick={() => { setMessage(''); load(); }}
+            className="rounded bg-slate-800 px-3 py-1 text-white">Unlock</button>
+        </section>
+
+        <section className="space-y-3 rounded-xl bg-white p-4 shadow">
+          <h2 className="font-semibold">History and approvals</h2>
           {bills.length === 0 && <p>No bills yet.</p>}
           {bills.map((b, i) => (
             <div key={b.id ?? i} className={`rounded-lg border-l-4 p-3 ${STYLE[b.decision]}`}>
