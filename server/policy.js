@@ -1,8 +1,8 @@
 const clean = v => String(v ?? '').trim().toLowerCase();
 
-export function decide({ inv, supplier, po, duplicate, paidThisWeek, poPaid = 0, s }) {
+export function decide({ inv, supplier, po, duplicate, pending, paidThisWeek, poPaid = 0, s }) {
   if (duplicate) return { decision: 'BLOCK', reasons: ['Invoice already submitted'] };
-
+  if (pending) return { decision: 'BLOCK', reasons: ['Same bill is already waiting for approval'] };
   const reasons = [];
   if (!supplier) reasons.push('Unknown supplier');
   if (!inv.invoiceNo || !(inv.amount > 0) || !(inv.confidence >= s.minConfidence))

@@ -26,18 +26,14 @@ export default function App() {
   const [pin, setPin] = useState('');
   const [message, setMessage] = useState('');
 
-  async function load() {
-    try {
-      const res = await fetch(API);
-      setBills((await res.json()).reverse());
-    } catch {
-      setMessage('Cannot reach the server. Is "node index.js" running?');
-    }
+  // Every request to the server goes through here, so the PIN is never forgotten
+  function request(url, options = {}) {
+    return fetch(url, { ...options, headers: { 'x-owner-pin': pin.trim() } });
   }
 
   async function load() {
     try {
-      const res = await fetch(API, { headers: { 'x-owner-pin': pin } });
+      const res = await request(API);
       const data = await res.json();
       if (!res.ok) {
         setBills([]);
@@ -56,7 +52,7 @@ export default function App() {
     try {
       const form = new FormData();
       form.append('bill', file);
-      const res = await fetch(API, { method: 'POST', body: form });
+      const res = await request(API, { method: 'POST', body: form });
       const data = await res.json();
       if (!res.ok) setMessage(data.error);
       else setResult(data);
@@ -75,7 +71,7 @@ export default function App() {
       url += '?called=yes';
     }
     try {
-      const res = await fetch(API, { method: 'POST', headers: { 'x-owner-pin': pin }, body: form });
+      const res = await request(url, { method: 'POST' });
       const data = await res.json();
       if (!res.ok) setMessage(data.error);
       else setResult(null);
@@ -92,6 +88,13 @@ export default function App() {
           <h1 className="text-2xl font-bold">MunshiGuard AI</h1>
           <p className="text-sm">AI reads. Code decides. Owner approves. Demo data only.</p>
         </header>
+
+        <section className="flex gap-2 rounded-xl bg-white p-4 shadow">
+          <input type="password" placeholder="Owner PIN" autoComplete="off" value={pin}
+            onChange={e => setPin(e.target.value)} className="rounded border px-2 py-1" />
+          <button onClick={() => { setMessage(''); load(); }}
+            className="rounded bg-slate-800 px-3 py-1 text-white">Unlock</button>
+        </section>
 
         <section className="space-y-3 rounded-xl bg-white p-4 shadow">
           <h2 className="font-semibold">Upload supplier bill</h2>
@@ -116,13 +119,6 @@ export default function App() {
             </div>
           )}
           {message && <p className="text-red-600">{message}</p>}
-        </section>
-
-        <section className="flex gap-2 rounded-xl bg-white p-4 shadow">
-          <input type="password" placeholder="Owner PIN" value={pin}
-            onChange={e => setPin(e.target.value)} className="rounded border px-2 py-1" />
-          <button onClick={() => { setMessage(''); load(); }}
-            className="rounded bg-slate-800 px-3 py-1 text-white">Unlock</button>
         </section>
 
         <section className="space-y-3 rounded-xl bg-white p-4 shadow">

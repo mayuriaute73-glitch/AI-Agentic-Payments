@@ -20,8 +20,11 @@ export async function run(file) {
     .filter(p => po && p.poNo === po.poNo && p.supplier === po.supplier)
     .reduce((t, p) => t + p.amount, 0);
 
-  const result = decide({ inv, supplier, po, duplicate, paidThisWeek, poPaid, s: db.settings });
+  const pending = Boolean(supplier && inv.invoiceNo) && db.log.some(x =>
+    x.decision === 'HOLD' && x.supplier === supplier.name &&
+    clean(x.invoiceNo) === clean(inv.invoiceNo));
 
+  const result = decide({ inv, supplier, po, duplicate, pending, paidThisWeek, poPaid, s: db.settings });
   if (result.decision === 'PAY') {
     db.payments.push({ supplier: supplier.name, invoiceNo: inv.invoiceNo, amount: inv.amount,
       poNo: po.poNo, payee: supplier.upi, ref: 'MOCK-' + Date.now(), at: Date.now() });
