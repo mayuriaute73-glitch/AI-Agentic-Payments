@@ -13,3 +13,5 @@ const base = {
 console.log('Clean:', decide(base));
 console.log('Changed UPI:', decide({ ...base, inv: { ...inv, upi: 'sharma.pay@okaxis' } }));
 console.log('Duplicate:', decide({ ...base, duplicate: true }));
+console.log('PO already used:', decide({ ...base, poPaid: 8450 }));
+console.log('Already held:', decide({ ...base, pending: true }));

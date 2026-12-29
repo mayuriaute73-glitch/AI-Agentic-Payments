@@ -1,17 +1,43 @@
+import 'dotenv/config';
 import express from 'express';
 import multer from 'multer';
 import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
 import { run } from './agent.js';
+import { audit, readAudit } from './audit.js';
+import { addMasterRoutes } from './master.js';
 
 const app = express();
 app.use(cors());
 app.use(express.json());
-const upload = multer({ dest: 'uploads/' });
+const upload = multer({ dest: 'uploads/', limits: { fileSize: 5 * 1024 * 1024 } });
 const read = () => JSON.parse(fs.readFileSync('data.json', 'utf8'));
 
-app.post('/api/invoices', upload.single('bill'), async (req, res) => {
+let wrongTries = 0;
+let lockedUntil = 0;
+
+function requireOwner(req, res, next) {
+  if (Date.now() < lockedUntil)
+    return res.status(429).json({ error: 'Too many wrong PINs. Wait one minute.' });
+
+  if (!process.env.OWNER_PIN || req.get('x-owner-pin') !== process.env.OWNER_PIN) {
+    audit('WRONG_PIN', { request: `${req.method} ${req.path}` });
+    wrongTries += 1;
+    if (wrongTries >= 5) {
+      wrongTries = 0;
+      lockedUntil = Date.now() + 60 * 1000;
+      audit('LOCKED_OUT');
+    }
+    return res.status(401).json({ error: 'Wrong PIN' });
+  }
+
+  wrongTries = 0;
+  next();
+}
+
+// requireOwner runs before upload, so a stranger's file is never saved
+app.post('/api/invoices', requireOwner, upload.single('bill'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No bill uploaded' });
   const file = req.file.path + path.extname(req.file.originalname);
   fs.renameSync(req.file.path, file);
@@ -19,18 +45,18 @@ app.post('/api/invoices', upload.single('bill'), async (req, res) => {
     res.json(await run(file));
   } catch (err) {
     console.error(err.message);
+    audit('BILL_FAILED');
     res.status(500).json({ error: 'Could not read the bill. Try again.' });
   } finally {
     fs.unlinkSync(file);
   }
 });
 
-app.get('/api/invoices', (req, res) => res.json(read().log));
+app.get('/api/invoices', requireOwner, (req, res) => res.json(read().log));
 
-app.post('/api/invoices/:id/:action', (req, res) => {
-  if (!process.env.OWNER_PIN || req.get('x-owner-pin') !== process.env.OWNER_PIN)
-    return res.status(401).json({ error: 'Wrong PIN' });
+app.get('/api/audit', requireOwner, (req, res) => res.json(readAudit()));
 
+app.post('/api/invoices/:id/:action', requireOwner, (req, res) => {
   const db = read();
   const item = db.log.find(x => x.id === Number(req.params.id));
   if (!item || item.decision !== 'HOLD')
@@ -48,7 +74,7 @@ app.post('/api/invoices/:id/:action', (req, res) => {
       return res.status(409).json({ error: 'Already paid' });
 
     db.payments.push({ supplier: item.supplier, invoiceNo: item.invoiceNo, amount: item.amount,
-      payee: supplier.upi, ref: 'MOCK-' + Date.now(), at: Date.now() });
+      poNo: item.poNo, payee: supplier.upi, ref: 'MOCK-' + Date.now(), at: Date.now() });
     db.settings.cashBalance -= item.amount;
     item.decision = 'APPROVED';
   } else {
@@ -56,7 +82,9 @@ app.post('/api/invoices/:id/:action', (req, res) => {
   }
 
   fs.writeFileSync('data.json', JSON.stringify(db, null, 2));
+  audit(item.decision, { supplier: item.supplier, invoiceNo: item.invoiceNo, amount: item.amount });
   res.json(item);
 });
 
+addMasterRoutes(app, requireOwner);
 app.listen(3000, () => console.log('Server on http://localhost:3000'));
