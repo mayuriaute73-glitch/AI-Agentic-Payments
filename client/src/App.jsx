@@ -70,7 +70,8 @@ export default function App() {
     setMessage('');
     let url = `${API}/${id}/${action}`;
     if (action === 'approve') {
-      if (!window.confirm('Did you call the supplier on the SAVED number and confirm?')) return;
+      const bill = bills.find(b => b.id === id);
+      if (!window.confirm(`Did you call the supplier on the SAVED number ${bill?.savedPhone || '(not saved)'} and confirm?`)) return;
       url += '?called=yes';
     }
     try {
@@ -136,6 +137,16 @@ export default function App() {
                 {b.amount ? ` · ₹${b.amount.toLocaleString('en-IN')}` : ''}
               </p>
               <p className="text-sm">{TITLE[b.decision]}: {b.reasons.join(', ')}</p>
+              
+              {b.decision === 'HOLD' && b.billUpi && b.savedUpi &&
+                b.billUpi.toLowerCase() !== b.savedUpi.toLowerCase() && (
+                <div className="mt-2 rounded bg-white p-2 text-sm">
+                  <p>Verified UPI: <b>{b.savedUpi}</b></p>
+                  <p className="text-red-600">UPI on this bill: <b>{b.billUpi}</b> (MISMATCH)</p>
+                  <p>Call the saved number: <b>{b.savedPhone || 'not saved'}</b></p>
+                </div>
+              )}
+
               {b.decision === 'HOLD' && (
                 <div className="mt-2 flex gap-2">
                   <button onClick={() => act(b.id, 'approve')}

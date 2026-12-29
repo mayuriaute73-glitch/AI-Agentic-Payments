@@ -32,7 +32,8 @@ export async function run(file) {
     db.settings.cashBalance -= inv.amount;
   }
   db.log.push({ id: Date.now(), supplier: supplier?.name, invoiceNo: inv.invoiceNo,
-    amount: inv.amount, poNo: po?.poNo, ...result });
+    amount: inv.amount, poNo: po?.poNo, billUpi: inv.upi, savedUpi: supplier?.upi,
+    savedPhone: supplier?.phone, ...result });
   fs.writeFileSync('data.json', JSON.stringify(db, null, 2));
   audit('BILL_CHECKED', { supplier: supplier?.name, invoiceNo: inv.invoiceNo,
     amount: inv.amount, ...result });
