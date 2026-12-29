@@ -1,22 +1,39 @@
 # MunshiGuard AI
 
-A guardrail-first supplier payment agent for small shops. Built by Team NodeX for INCURSION 2027, RP-1 (Agentic Payments).
+**Bills In. Safe Payments Out.**
 
-A genuine supplier invoice can still lead to fraud if the UPI or bank details are swapped. MunshiGuard reads the bill, checks it, and pays (mock), holds or blocks it.
+A guardrail-first supplier payment assistant for small shops. Built by Team NodeX for INCURSION 2027, RP-1 (Agentic Payments).
+
+A genuine supplier bill can still lead to fraud if the UPI or bank details are swapped. MunshiGuard reads the bill, checks it, then pays (mock), holds or blocks it.
 
 **AI reads. Code decides. The owner approves exceptions.**
 
 ## How it works
 
 1. Gemini extracts the details from the bill.
-2. JavaScript checks: read confidence, duplicate, PO match, payment detail change, weekly limit and cash reserve.
-3. Safe bills get a mock payment, risky ones wait for the owner, duplicates are blocked.
+2. Zod validates every value, because AI output is untrusted.
+3. JavaScript rules decide the result. Gemini has no payment function.
 
-Gemini has no payment function. Payments go to the saved supplier UPI.
+| Result | When |
+|---|---|
+| PAY | All checks pass |
+| HOLD | Unknown supplier, unreliable reading, PO problem, changed payment details, weekly limit or cash reserve |
+| BLOCK | Already paid, or already waiting for approval |
+
+Payments always go to the saved supplier UPI, never to the one on the bill.
+
+## Features
+
+- Bill upload (JPG, PNG or PDF)
+- Saved and bill UPI shown side by side on a mismatch, with the saved phone number
+- Owner approval and rejection, protected by a PIN with a lockout
+- Dashboard summary cards
+- Supplier and purchase order screens
+- Audit log with CSV export
 
 ## Tech stack
 
-React, Tailwind CSS, Node.js, Express, Multer, Gemini API, local JSON storage.
+React, Vite, Tailwind CSS, Node.js, Express, Multer, Zod, Gemini API, local JSON storage.
 
 ## Run it
 
@@ -31,7 +48,8 @@ Terminal 1:
 
 ```bash
 cd server
-npm i
+npm install
+node reset.js
 node index.js
 ```
 
@@ -39,16 +57,35 @@ Terminal 2:
 
 ```bash
 cd client
-npm i
+npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173, enter your PIN and click **Unlock**.
+
+`node reset.js` erases the demo bills, suppliers you added and purchase orders you added. It keeps the audit log.
+
+## Tests
+
+In `server`:
+
+```bash
+node testpolicy.js
+node testvalidate.js
+node scenarios.js
+```
+
+`scenarios.js` checks the payment rules with seeded data. It does not measure how accurately Gemini reads bills.
+
+With the server running, `node reset.js` then `node test-race.js` checks that the same bill uploaded twice at once is paid only once.
 
 ## Limitations
 
-Prototype only: mock payments, synthetic data and a single owner PIN.
+- Prototype only: all payments are simulated and all data is made up.
+- One shared owner PIN, not user accounts.
+- Data is stored in local files, for a single running server.
+- Hindi and Marathi bill reading has not been measured.
 
 ## Planned
 
-MongoDB Atlas, Razorpay test mode, voice input, supplier management and Marathi/Hindi testing.
+MongoDB Atlas, user login, Razorpay test mode, voice input, a Hindi and Marathi interface and deployment.
