@@ -1,3 +1,4 @@
+import Summary from './Summary.jsx';
 import AuditLog from './AuditLog.jsx';
 import { useState } from 'react';
 
@@ -90,6 +91,8 @@ export default function App() {
           <p className="text-sm">AI reads. Code decides. Owner approves. Demo data only.</p>
         </header>
 
+        <Summary bills={bills} />
+        
         <section className="flex gap-2 rounded-xl bg-white p-4 shadow">
           <input type="password" placeholder="Owner PIN" autoComplete="off" value={pin}
             onChange={e => setPin(e.target.value)} className="rounded border px-2 py-1" />
