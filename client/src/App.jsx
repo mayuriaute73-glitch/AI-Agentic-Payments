@@ -1,3 +1,4 @@
+import Suppliers from './Suppliers.jsx';
 import Summary from './Summary.jsx';
 import AuditLog from './AuditLog.jsx';
 import { useState } from 'react';
@@ -146,6 +147,7 @@ export default function App() {
             </div>
           ))}
         </section>
+                <Suppliers pin={pin} />
                 <AuditLog pin={pin} />
       </div>
     </div>

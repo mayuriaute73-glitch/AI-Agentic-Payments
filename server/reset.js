@@ -1,7 +1,7 @@
 import fs from 'fs';
 
 const data = {
-  suppliers: [{ name: 'Sharma Traders', upi: 'sharma@okaxis' }],
+  suppliers: [{ name: 'Sharma Traders', upi: 'sharma@okaxis', phone: '9876543210' }],
   pos: [{ poNo: 'PO-55', supplier: 'Sharma Traders', amount: 17000 }],
   payments: [],
   log: [],
