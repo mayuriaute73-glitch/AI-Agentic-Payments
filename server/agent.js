@@ -1,11 +1,12 @@
 import fs from 'fs';
 import { extract } from './extract.js';
 import { decide } from './policy.js';
+import { parseInvoice } from './validate.js';
 
 const clean = v => String(v ?? '').trim().toLowerCase();
 
 export async function run(file) {
-  const inv = await extract(file);
+ const inv = parseInvoice(await extract(file));
   // Read after the AI call so we always have the latest data
   const db = JSON.parse(fs.readFileSync('data.json', 'utf8'));
 
