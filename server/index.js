@@ -5,6 +5,7 @@ import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
 import { run } from './agent.js';
+import { audit, readAudit } from './audit.js';
 
 const app = express();
 app.use(cors());
@@ -20,10 +21,12 @@ function requireOwner(req, res, next) {
     return res.status(429).json({ error: 'Too many wrong PINs. Wait one minute.' });
 
   if (!process.env.OWNER_PIN || req.get('x-owner-pin') !== process.env.OWNER_PIN) {
+    audit('WRONG_PIN', { request: `${req.method} ${req.path}` });
     wrongTries += 1;
     if (wrongTries >= 5) {
       wrongTries = 0;
       lockedUntil = Date.now() + 60 * 1000;
+      audit('LOCKED_OUT');
     }
     return res.status(401).json({ error: 'Wrong PIN' });
   }
@@ -41,6 +44,7 @@ app.post('/api/invoices', requireOwner, upload.single('bill'), async (req, res) 
     res.json(await run(file));
   } catch (err) {
     console.error(err.message);
+    audit('BILL_FAILED');
     res.status(500).json({ error: 'Could not read the bill. Try again.' });
   } finally {
     fs.unlinkSync(file);
@@ -48,6 +52,8 @@ app.post('/api/invoices', requireOwner, upload.single('bill'), async (req, res) 
 });
 
 app.get('/api/invoices', requireOwner, (req, res) => res.json(read().log));
+
+app.get('/api/audit', requireOwner, (req, res) => res.json(readAudit()));
 
 app.post('/api/invoices/:id/:action', requireOwner, (req, res) => {
   const db = read();
@@ -75,6 +81,7 @@ app.post('/api/invoices/:id/:action', requireOwner, (req, res) => {
   }
 
   fs.writeFileSync('data.json', JSON.stringify(db, null, 2));
+  audit(item.decision, { supplier: item.supplier, invoiceNo: item.invoiceNo, amount: item.amount });
   res.json(item);
 });
 

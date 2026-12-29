@@ -1,3 +1,4 @@
+import AuditLog from './AuditLog.jsx';
 import { useState } from 'react';
 
 const API = 'http://localhost:3000/api/invoices';
@@ -142,6 +143,7 @@ export default function App() {
             </div>
           ))}
         </section>
+                <AuditLog pin={pin} />
       </div>
     </div>
   );
