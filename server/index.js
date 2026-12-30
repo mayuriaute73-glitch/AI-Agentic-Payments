@@ -10,6 +10,7 @@ import { addMasterRoutes } from './master.js';
 import { addAuthRoutes, requireOwner } from './auth.js';
 import { addSettingsRoutes } from './settings.js';
 import { addCorrectionRoutes } from './correct.js';
+import { addAssistantRoutes } from './assistant.js';
 
 const app = express();
 app.use(cors());
@@ -72,4 +73,5 @@ app.post('/api/invoices/:id/:action', requireOwner, (req, res) => {
 addMasterRoutes(app, requireOwner);
 addSettingsRoutes(app, requireOwner);
 addCorrectionRoutes(app, requireOwner);
+addAssistantRoutes(app, requireOwner);
 app.listen(3000, () => console.log('Server on http://localhost:3000'));

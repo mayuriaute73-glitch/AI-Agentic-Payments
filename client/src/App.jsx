@@ -1,4 +1,5 @@
 import CorrectBill from './CorrectBill.jsx';
+import Assistant from './Assistant.jsx';
 import SpendChart from './SpendChart.jsx';
 import Settings from './Settings.jsx';
 import Suppliers from './Suppliers.jsx';
@@ -16,6 +17,7 @@ const PAGES = [
   { path: '/suppliers', label: 'Suppliers & POs' },
   { path: '/rules', label: 'Payment rules' },
   { path: '/audit', label: 'Audit log' },
+  { path: '/assistant', label: 'Assistant' },
 ];
 
 const STYLE = {
@@ -187,6 +189,7 @@ export default function App({ onLogout }) {
             <Route path="/suppliers" element={<Suppliers />} />
             <Route path="/rules" element={<Settings />} />
             <Route path="/audit" element={<AuditLog />} />
+            <Route path="/assistant" element={<Assistant />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>
