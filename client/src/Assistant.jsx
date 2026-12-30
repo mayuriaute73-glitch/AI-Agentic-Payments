@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { apiFetch } from './api.js';
+import { LANGUAGES, useLanguage } from './i18n.jsx';
+
+// Voice typing works only in some browsers, such as Chrome and Edge
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 const EXAMPLES = ['How much did I pay this week?', 'Which bills are waiting and why?',
   'मैंने सबसे ज़्यादा पैसे किसे दिए?'];
@@ -9,6 +13,21 @@ export default function Assistant() {
   const [chat, setChat] = useState([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+
+  const { lang } = useLanguage();
+  const [listening, setListening] = useState(false);
+
+  function speak() {
+    const recognition = new Recognition();
+    recognition.lang = LANGUAGES.find(l => l.code === lang)?.speech || 'en-IN';
+    // The words go into the box so you can check them before pressing Ask
+    recognition.onresult = e => setQuestion(e.results[0][0].transcript.slice(0, 300));
+    recognition.onerror = () => setMessage('Could not hear you. Check the microphone permission.');
+    recognition.onend = () => setListening(false);
+    setMessage('');
+    setListening(true);
+    recognition.start();
+  }
 
   async function ask(text) {
     if (busy || !text.trim()) return;
@@ -50,6 +69,10 @@ export default function Assistant() {
       <form onSubmit={e => { e.preventDefault(); ask(question); }} className="flex gap-2">
         <input value={question} onChange={e => setQuestion(e.target.value)} maxLength={300}
           placeholder="Type your question" className="min-w-0 flex-1 rounded border px-3 py-2" />
+        {Recognition && (
+          <button type="button" onClick={speak} disabled={listening} aria-label="Speak your question"
+            className="rounded border px-3 py-2">{listening ? '...' : '🎤'}</button>
+        )}
         <button disabled={busy} className="rounded bg-indigo-600 px-4 py-2 text-white disabled:opacity-50">
           {busy ? 'Thinking...' : 'Ask'}
         </button>

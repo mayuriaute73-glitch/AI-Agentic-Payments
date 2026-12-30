@@ -7,6 +7,7 @@ import Summary from './Summary.jsx';
 import AuditLog from './AuditLog.jsx';
 import { useEffect, useState } from 'react';
 import { apiFetch } from './api.js';
+import { LANGUAGES, useLanguage } from './i18n.jsx';
 import { NavLink, Navigate, Route, Routes } from 'react-router';
 
 const API = '/invoices';
@@ -37,6 +38,7 @@ const TITLE = {
 };
 
 export default function App({ onLogout }) {
+  const { lang, setLang, t } = useLanguage();
   const [bills, setBills] = useState([]);
   const [file, setFile] = useState(null);
   const [result, setResult] = useState(null);
@@ -83,7 +85,8 @@ export default function App({ onLogout }) {
     let url = `${API}/${id}/${action}`;
     if (action === 'approve') {
       const bill = bills.find(b => b.id === id);
-      if (!window.confirm(`Did you call the supplier on the SAVED number ${bill?.savedPhone || '(not saved)'} and confirm?`)) return;
+      const question = `${t('Did you call the supplier on the SAVED number and confirm?')} ${bill?.savedPhone || t('not saved')}`;
+      if (!window.confirm(question)) return;
       url += '?called=yes';
     }
     try {
@@ -100,47 +103,47 @@ export default function App({ onLogout }) {
   const invoices = (
     <>
         <section className="space-y-3 rounded-xl bg-white p-4 shadow">
-          <h2 className="font-semibold">Upload supplier bill</h2>
+          <h2 className="font-semibold">{t('Upload supplier bill')}</h2>
           <label className="block cursor-pointer rounded-xl border-2 border-dashed border-indigo-400 bg-indigo-50 p-6 text-center hover:bg-indigo-100">
             <span className="block text-lg font-semibold text-indigo-700">
-              📄 {file ? file.name : 'Click here to choose a bill'}
+              📄 {file ? file.name : t('Click here to choose a bill')}
             </span>
             <span className="block text-sm text-slate-500">
-              {file ? 'Click to change the file' : 'JPG, PNG or PDF'}
+              {file ? t('Click to change the file') : 'JPG, PNG, PDF'}
             </span>
             <input type="file" accept=".jpg,.jpeg,.png,.pdf" className="hidden"
               onChange={e => setFile(e.target.files[0])} />
           </label>
           <button onClick={upload} disabled={busy}
             className="block rounded-lg bg-indigo-600 px-4 py-2 text-white disabled:opacity-50">
-            {busy ? 'Checking the bill...' : 'Check bill'}
+            {busy ? t('Checking the bill...') : t('Check bill')}
           </button>
           {result && (
             <div className={`rounded-lg border-l-4 p-3 ${STYLE[result.decision]}`}>
-              <p className="font-bold">{TITLE[result.decision]}</p>
-              <p>{result.reasons.join(', ')}</p>
+              <p className="font-bold">{t(TITLE[result.decision])}</p>
+              <p>{result.reasons.map(t).join(', ')}</p>
             </div>
           )}
           {message && <p className="text-red-600">{message}</p>}
         </section>
 
         <section className="space-y-3 rounded-xl bg-white p-4 shadow">
-          <h2 className="font-semibold">History and approvals</h2>
-          {bills.length === 0 && <p>No bills yet.</p>}
+          <h2 className="font-semibold">{t('History and approvals')}</h2>
+          {bills.length === 0 && <p>{t('No bills yet.')}</p>}
           {bills.map((b, i) => (
             <div key={b.id ?? i} className={`rounded-lg border-l-4 p-3 ${STYLE[b.decision]}`}>
               <p className="font-semibold">
                 {b.supplier || 'Supplier not recorded'} · {b.invoiceNo}
                 {b.amount ? ` · ₹${b.amount.toLocaleString('en-IN')}` : ''}
               </p>
-              <p className="text-sm">{TITLE[b.decision]}: {b.reasons.join(', ')}</p>
+              <p className="text-sm">{t(TITLE[b.decision])}: {b.reasons.map(t).join(', ')}</p>
               
               {b.decision === 'HOLD' && b.billUpi && b.savedUpi &&
                 b.billUpi.toLowerCase() !== b.savedUpi.toLowerCase() && (
                 <div className="mt-2 rounded bg-white p-2 text-sm">
-                  <p>Verified UPI: <b>{b.savedUpi}</b></p>
-                  <p className="text-red-600">UPI on this bill: <b>{b.billUpi}</b> (MISMATCH)</p>
-                  <p>Call the saved number: <b>{b.savedPhone || 'not saved'}</b></p>
+                  <p>{t('Verified UPI')}: <b>{b.savedUpi}</b></p>
+                  <p className="text-red-600">{t('UPI on this bill')}: <b>{b.billUpi}</b> ({t('MISMATCH')})</p>
+                  <p>{t('Call the saved number')}: <b>{b.savedPhone || t('not saved')}</b></p>
                 </div>
               )}
 
@@ -151,9 +154,9 @@ export default function App({ onLogout }) {
               {b.decision === 'HOLD' && (
                 <div className="mt-2 flex gap-2">
                   <button onClick={() => act(b.id, 'approve')}
-                    className="rounded bg-green-600 px-3 py-1 text-white">Approve</button>
+                    className="rounded bg-green-600 px-3 py-1 text-white">{t('Approve')}</button>
                   <button onClick={() => act(b.id, 'reject')}
-                    className="rounded bg-red-600 px-3 py-1 text-white">Reject</button>
+                    className="rounded bg-red-600 px-3 py-1 text-white">{t('Reject')}</button>
                 </div>
               )}
             </div>
@@ -166,17 +169,21 @@ export default function App({ onLogout }) {
     <div className="min-h-screen bg-slate-50 text-slate-800 md:flex">
       <aside className="bg-slate-900 p-4 text-white md:min-h-screen md:w-56 md:shrink-0">
         <h1 className="text-xl font-bold">MunshiGuard AI</h1>
-        <p className="mb-4 text-xs text-slate-300">Demo data. Mock payments only.</p>
+        <p className="mb-4 text-xs text-slate-300">{t('Demo data. Mock payments only.')}</p>
+        <select value={lang} onChange={e => setLang(e.target.value)} aria-label="Language"
+          className="mb-3 rounded bg-slate-700 px-2 py-1 text-sm text-white">
+          {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}
+        </select>
         <nav className="flex flex-wrap gap-1 md:flex-col">
           {PAGES.map(page => (
             <NavLink key={page.path} to={page.path} end
               className={({ isActive }) =>
                 `rounded px-3 py-2 text-sm ${isActive ? 'bg-indigo-600' : 'hover:bg-slate-700'}`}>
-              {page.label}
+              {t(page.label)}
             </NavLink>
           ))}
           <button onClick={onLogout} className="rounded px-3 py-2 text-left text-sm hover:bg-slate-700">
-            Log out
+            {t('Log out')}
           </button>
         </nav>
       </aside>
