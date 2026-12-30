@@ -7,6 +7,7 @@ import path from 'path';
 import { run } from './agent.js';
 import { audit, readAudit } from './audit.js';
 import { addMasterRoutes } from './master.js';
+import { addSettingsRoutes } from './settings.js';
 
 const app = express();
 app.use(cors());
@@ -87,4 +88,5 @@ app.post('/api/invoices/:id/:action', requireOwner, (req, res) => {
 });
 
 addMasterRoutes(app, requireOwner);
+addSettingsRoutes(app, requireOwner);
 app.listen(3000, () => console.log('Server on http://localhost:3000'));

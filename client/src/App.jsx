@@ -1,3 +1,4 @@
+import Settings from './Settings.jsx';
 import Suppliers from './Suppliers.jsx';
 import Summary from './Summary.jsx';
 import AuditLog from './AuditLog.jsx';
@@ -94,7 +95,7 @@ export default function App() {
         </header>
 
         <Summary bills={bills} />
-        
+
         <section className="flex gap-2 rounded-xl bg-white p-4 shadow">
           <input type="password" placeholder="Owner PIN" autoComplete="off" value={pin}
             onChange={e => setPin(e.target.value)} className="rounded border px-2 py-1" />
@@ -137,15 +138,15 @@ export default function App() {
                 {b.amount ? ` · ₹${b.amount.toLocaleString('en-IN')}` : ''}
               </p>
               <p className="text-sm">{TITLE[b.decision]}: {b.reasons.join(', ')}</p>
-              
+
               {b.decision === 'HOLD' && b.billUpi && b.savedUpi &&
                 b.billUpi.toLowerCase() !== b.savedUpi.toLowerCase() && (
-                <div className="mt-2 rounded bg-white p-2 text-sm">
-                  <p>Verified UPI: <b>{b.savedUpi}</b></p>
-                  <p className="text-red-600">UPI on this bill: <b>{b.billUpi}</b> (MISMATCH)</p>
-                  <p>Call the saved number: <b>{b.savedPhone || 'not saved'}</b></p>
-                </div>
-              )}
+                  <div className="mt-2 rounded bg-white p-2 text-sm">
+                    <p>Verified UPI: <b>{b.savedUpi}</b></p>
+                    <p className="text-red-600">UPI on this bill: <b>{b.billUpi}</b> (MISMATCH)</p>
+                    <p>Call the saved number: <b>{b.savedPhone || 'not saved'}</b></p>
+                  </div>
+                )}
 
               {b.decision === 'HOLD' && (
                 <div className="mt-2 flex gap-2">
@@ -158,8 +159,9 @@ export default function App() {
             </div>
           ))}
         </section>
-                <Suppliers pin={pin} />
-                <AuditLog pin={pin} />
+        <Suppliers pin={pin} />
+        <Settings pin={pin} />
+        <AuditLog pin={pin} />
       </div>
     </div>
   );
