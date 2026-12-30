@@ -7,12 +7,12 @@ import path from 'path';
 import { run } from './agent.js';
 import { audit, readAudit } from './audit.js';
 import { addMasterRoutes } from './master.js';
+import { load, save } from './db.js';
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 const upload = multer({ dest: 'uploads/', limits: { fileSize: 5 * 1024 * 1024 } });
-const read = () => JSON.parse(fs.readFileSync('data.json', 'utf8'));
 
 let wrongTries = 0;
 let lockedUntil = 0;
@@ -52,12 +52,10 @@ app.post('/api/invoices', requireOwner, upload.single('bill'), async (req, res) 
   }
 });
 
-app.get('/api/invoices', requireOwner, (req, res) => res.json(read().log));
-
+app.get('/api/invoices', requireOwner, async (req, res) => res.json((await load()).log));
 app.get('/api/audit', requireOwner, (req, res) => res.json(readAudit()));
 
-app.post('/api/invoices/:id/:action', requireOwner, (req, res) => {
-  const db = read();
+app.post('/api/invoices/:id/:action', requireOwner, async (req, res) => {  const db = await load();
   const item = db.log.find(x => x.id === Number(req.params.id));
   if (!item || item.decision !== 'HOLD')
     return res.status(404).json({ error: 'No held bill with this id' });
@@ -81,7 +79,7 @@ app.post('/api/invoices/:id/:action', requireOwner, (req, res) => {
     return res.status(400).json({ error: 'Unknown action' });
   }
 
-  fs.writeFileSync('data.json', JSON.stringify(db, null, 2));
+  await save(db);
   audit(item.decision, { supplier: item.supplier, invoiceNo: item.invoiceNo, amount: item.amount });
   res.json(item);
 });

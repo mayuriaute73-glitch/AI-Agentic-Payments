@@ -1,9 +1,7 @@
-import fs from 'fs';
 import { z } from 'zod';
 import { audit } from './audit.js';
+import { load, save } from './db.js';
 
-const read = () => JSON.parse(fs.readFileSync('data.json', 'utf8'));
-const save = db => fs.writeFileSync('data.json', JSON.stringify(db, null, 2));
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 
 const supplierSchema = z.object({
@@ -19,16 +17,16 @@ const poSchema = z.object({
 });
 
 export function addMasterRoutes(app, requireOwner) {
-  app.get('/api/master', requireOwner, (req, res) => {
-    const { suppliers, pos } = read();
+  app.get('/api/master', requireOwner, async (req, res) => {
+    const { suppliers, pos } = await load();
     res.json({ suppliers, pos });
   });
 
-  app.post('/api/suppliers', requireOwner, (req, res) => {
+  app.post('/api/suppliers', requireOwner, async (req, res) => {
     const parsed = supplierSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
 
-    const db = read();
+    const db = await load();
     // Saved payment details are never overwritten from this form
     if (db.suppliers.some(s => same(s.name, parsed.data.name)))
       return res.status(409).json({ error: 'Supplier already exists' });
@@ -36,23 +34,23 @@ export function addMasterRoutes(app, requireOwner) {
       return res.status(409).json({ error: 'This UPI ID belongs to another supplier' });
 
     db.suppliers.push(parsed.data);
-    save(db);
+    await save(db);
     audit('SUPPLIER_ADDED', { supplier: parsed.data.name });
     res.status(201).json(parsed.data);
   });
 
-  app.post('/api/pos', requireOwner, (req, res) => {
+  app.post('/api/pos', requireOwner, async (req, res) => {
     const parsed = poSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
 
-    const db = read();
+    const db = await load();
     if (!db.suppliers.some(s => s.name === parsed.data.supplier))
       return res.status(400).json({ error: 'Unknown supplier' });
     if (db.pos.some(p => same(p.poNo, parsed.data.poNo)))
       return res.status(409).json({ error: 'PO number already exists' });
 
     db.pos.push(parsed.data);
-    save(db);
+    await save(db);
     audit('PO_ADDED', { supplier: parsed.data.supplier, amount: parsed.data.amount });
     res.status(201).json(parsed.data);
   });
