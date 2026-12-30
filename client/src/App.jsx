@@ -1,3 +1,4 @@
+import CorrectBill from './CorrectBill.jsx';
 import SpendChart from './SpendChart.jsx';
 import Settings from './Settings.jsx';
 import Suppliers from './Suppliers.jsx';
@@ -139,6 +140,10 @@ export default function App({ onLogout }) {
                   <p className="text-red-600">UPI on this bill: <b>{b.billUpi}</b> (MISMATCH)</p>
                   <p>Call the saved number: <b>{b.savedPhone || 'not saved'}</b></p>
                 </div>
+              )}
+
+              {b.decision === 'HOLD' && (
+                <CorrectBill bill={b} onSaved={() => { setResult(null); load(); }} />
               )}
 
               {b.decision === 'HOLD' && (
