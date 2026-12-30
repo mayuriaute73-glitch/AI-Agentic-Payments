@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import { apiFetch } from './api.js';
 
-const API = 'http://localhost:3000/api/settings';
 const FIELDS = [
   { key: 'autoPayLimit', label: 'Auto-pay bills up to (₹)' },
   { key: 'weeklyCap', label: 'Weekly payment limit (₹)' },
@@ -8,16 +8,16 @@ const FIELDS = [
   { key: 'cashBalance', label: 'Current cash, demo value (₹)' },
 ];
 
-export default function Settings({ pin }) {
+export default function Settings() {
   const [values, setValues] = useState(null);
   const [message, setMessage] = useState('');
 
   async function request(body) {
     setMessage('');
     try {
-      const res = await fetch(API, {
+      const res = await apiFetch('/settings', {
         method: body ? 'POST' : 'GET',
-        headers: { 'x-owner-pin': pin.trim(), 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' },
         body: body ? JSON.stringify(body) : undefined
       });
       const data = await res.json();
