@@ -1,3 +1,4 @@
+import { readState, writeState } from './store.js';
 import fs from 'fs';
 import { z } from 'zod';
 import { decide } from './policy.js';
@@ -18,7 +19,7 @@ export function addCorrectionRoutes(app, requireOwner) {
     const parsed = correctionSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
 
-    const db = JSON.parse(fs.readFileSync('data.json', 'utf8'));
+    const db = JSON.parse(readState());
     const item = db.log.find(x => x.id === Number(req.params.id));
     if (!item || item.decision !== 'HOLD')
       return res.status(404).json({ error: 'No held bill with this id' });
@@ -52,7 +53,7 @@ export function addCorrectionRoutes(app, requireOwner) {
 
     const before = { invoiceNo: item.invoiceNo, amount: item.amount, poNo: item.poNo };
     Object.assign(item, { invoiceNo, amount, poNo: po?.poNo, reasons });
-    fs.writeFileSync('data.json', JSON.stringify(db, null, 2));
+    writeState(JSON.stringify(db, null, 2));
     audit('BILL_CORRECTED', { supplier: supplier.name, invoiceNo, amount, before });
     res.json(item); // stays on HOLD: paying still needs Approve
   });

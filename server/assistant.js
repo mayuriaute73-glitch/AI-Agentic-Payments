@@ -1,3 +1,4 @@
+import { readState, writeState } from './store.js';
 import fs from 'fs';
 import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
@@ -54,7 +55,7 @@ export function addAssistantRoutes(app, requireOwner) {
     recent.push(Date.now());
 
     // Read only: this file never writes data.json
-    const db = JSON.parse(fs.readFileSync('data.json', 'utf8'));
+    const db = JSON.parse(readState());
     const contents = `DATA: ${JSON.stringify(buildData(db))}\n\nQUESTION: ${parsed.data}`;
 
     for (const model of MODELS) {

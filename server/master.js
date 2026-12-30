@@ -1,9 +1,10 @@
+import { readState, writeState } from './store.js';
 import fs from 'fs';
 import { z } from 'zod';
 import { audit } from './audit.js';
 
-const read = () => JSON.parse(fs.readFileSync('data.json', 'utf8'));
-const save = db => fs.writeFileSync('data.json', JSON.stringify(db, null, 2));
+const read = () => JSON.parse(readState());
+const save = db => writeState(JSON.stringify(db, null, 2));
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 
 const supplierSchema = z.object({
