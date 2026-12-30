@@ -1,3 +1,4 @@
+import { readState, writeState } from './store.js';
 import fs from 'fs';
 import { extract } from './extract.js';
 import { decide } from './policy.js';
@@ -9,7 +10,7 @@ const clean = v => String(v ?? '').trim().toLowerCase();
 export async function run(file) {
   const inv = parseInvoice(await extract(file));
   // Read after the AI call so we always have the latest data
-  const db = JSON.parse(fs.readFileSync('data.json', 'utf8'));
+  const db = JSON.parse(readState());
 
   const supplier = db.suppliers.find(x => clean(x.name) === clean(inv.vendorName));
   const po = db.pos.find(p => p.poNo === inv.poNo && p.supplier === supplier?.name);
@@ -34,7 +35,7 @@ export async function run(file) {
   db.log.push({ id: Date.now(), supplier: supplier?.name, invoiceNo: inv.invoiceNo,
     amount: inv.amount, poNo: po?.poNo, billUpi: inv.upi, savedUpi: supplier?.upi,
     savedPhone: supplier?.phone, ...result });
-  fs.writeFileSync('data.json', JSON.stringify(db, null, 2));
+  writeState(JSON.stringify(db, null, 2));
   audit('BILL_CHECKED', { supplier: supplier?.name, invoiceNo: inv.invoiceNo,
     amount: inv.amount, ...result });
   return result;

@@ -1,3 +1,4 @@
+import { readState, writeState } from './store.js';
 import 'dotenv/config';
 import express from 'express';
 import multer from 'multer';
@@ -16,7 +17,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 const upload = multer({ dest: 'uploads/', limits: { fileSize: 5 * 1024 * 1024 } });
-const read = () => JSON.parse(fs.readFileSync('data.json', 'utf8'));
+const read = () => JSON.parse(readState());
 
 addAuthRoutes(app);
 
@@ -65,7 +66,7 @@ app.post('/api/invoices/:id/:action', requireOwner, (req, res) => {
     return res.status(400).json({ error: 'Unknown action' });
   }
 
-  fs.writeFileSync('data.json', JSON.stringify(db, null, 2));
+  writeState(JSON.stringify(db, null, 2));
   audit(item.decision, { supplier: item.supplier, invoiceNo: item.invoiceNo, amount: item.amount });
   res.json(item);
 });

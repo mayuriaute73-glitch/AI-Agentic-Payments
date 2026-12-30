@@ -1,8 +1,9 @@
+import { readState, writeState } from './store.js';
 import fs from 'fs';
 import { z } from 'zod';
 import { audit } from './audit.js';
 
-const read = () => JSON.parse(fs.readFileSync('data.json', 'utf8'));
+const read = () => JSON.parse(readState());
 const money = z.number({ error: 'Fill every box with a number' })
   .min(0, 'Amounts cannot be negative').max(10_000_000, 'Amount is too large');
 
@@ -24,7 +25,7 @@ export function addSettingsRoutes(app, requireOwner) {
     const db = read();
     const before = db.settings;
     db.settings = { ...before, ...parsed.data };
-    fs.writeFileSync('data.json', JSON.stringify(db, null, 2));
+    writeState(JSON.stringify(db, null, 2));
     audit('SETTINGS_CHANGED', { before, after: db.settings });
     res.json(db.settings);
   });
