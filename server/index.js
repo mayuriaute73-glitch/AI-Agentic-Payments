@@ -7,6 +7,10 @@ import path from 'path';
 import { run } from './agent.js';
 import { audit, readAudit } from './audit.js';
 import { addMasterRoutes } from './master.js';
+import { addAuthRoutes, requireOwner } from './auth.js';
+import { addSettingsRoutes } from './settings.js';
+import { addCorrectionRoutes } from './correct.js';
+import { addAssistantRoutes } from './assistant.js';
 
 const app = express();
 app.use(cors());
@@ -14,27 +18,7 @@ app.use(express.json());
 const upload = multer({ dest: 'uploads/', limits: { fileSize: 5 * 1024 * 1024 } });
 const read = () => JSON.parse(fs.readFileSync('data.json', 'utf8'));
 
-let wrongTries = 0;
-let lockedUntil = 0;
-
-function requireOwner(req, res, next) {
-  if (Date.now() < lockedUntil)
-    return res.status(429).json({ error: 'Too many wrong PINs. Wait one minute.' });
-
-  if (!process.env.OWNER_PIN || req.get('x-owner-pin') !== process.env.OWNER_PIN) {
-    audit('WRONG_PIN', { request: `${req.method} ${req.path}` });
-    wrongTries += 1;
-    if (wrongTries >= 5) {
-      wrongTries = 0;
-      lockedUntil = Date.now() + 60 * 1000;
-      audit('LOCKED_OUT');
-    }
-    return res.status(401).json({ error: 'Wrong PIN' });
-  }
-
-  wrongTries = 0;
-  next();
-}
+addAuthRoutes(app);
 
 // requireOwner runs before upload, so a stranger's file is never saved
 app.post('/api/invoices', requireOwner, upload.single('bill'), async (req, res) => {
@@ -87,4 +71,7 @@ app.post('/api/invoices/:id/:action', requireOwner, (req, res) => {
 });
 
 addMasterRoutes(app, requireOwner);
+addSettingsRoutes(app, requireOwner);
+addCorrectionRoutes(app, requireOwner);
+addAssistantRoutes(app, requireOwner);
 app.listen(3000, () => console.log('Server on http://localhost:3000'));

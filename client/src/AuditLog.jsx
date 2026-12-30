@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import { apiFetch } from './api.js';
 
-const AUDIT_API = 'http://localhost:3000/api/audit';
 const COLUMNS = ['at', 'action', 'supplier', 'invoiceNo', 'amount', 'decision', 'reasons', 'request'];
 
 // Bill text is untrusted: stop Excel from running it as a formula
@@ -15,14 +15,14 @@ function toCsv(entries) {
   return [COLUMNS.join(','), ...rows].join('\r\n');
 }
 
-export default function AuditLog({ pin }) {
+export default function AuditLog() {
   const [entries, setEntries] = useState([]);
   const [message, setMessage] = useState('');
 
   async function load() {
     setMessage('');
     try {
-      const res = await fetch(AUDIT_API, { headers: { 'x-owner-pin': pin.trim() } });
+      const res = await apiFetch('/audit');
       const data = await res.json();
       if (!res.ok) {
         setEntries([]);

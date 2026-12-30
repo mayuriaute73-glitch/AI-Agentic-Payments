@@ -1,12 +1,12 @@
 import { useState } from 'react';
+import { apiFetch } from './api.js';
 
-const BASE = 'http://localhost:3000/api';
 const EMPTY_SUPPLIER = { name: '', upi: '', phone: '' };
 const EMPTY_PO = { poNo: '', supplier: '', amount: '' };
 const INPUT = 'w-full rounded border px-2 py-1';
 const BUTTON = 'rounded bg-slate-800 px-3 py-1 text-white';
 
-export default function Suppliers({ pin }) {
+export default function Suppliers() {
   const [data, setData] = useState({ suppliers: [], pos: [] });
   const [supplier, setSupplier] = useState(EMPTY_SUPPLIER);
   const [po, setPo] = useState(EMPTY_PO);
@@ -15,9 +15,9 @@ export default function Suppliers({ pin }) {
   async function request(path, body) {
     setMessage('');
     try {
-      const res = await fetch(BASE + path, {
+      const res = await apiFetch(path, {
         method: body ? 'POST' : 'GET',
-        headers: { 'x-owner-pin': pin.trim(), 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' },
         body: body ? JSON.stringify(body) : undefined
       });
       const json = await res.json();

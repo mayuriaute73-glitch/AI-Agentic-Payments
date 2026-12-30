@@ -11,6 +11,7 @@ export function decide({ inv, supplier, po, duplicate, pending, paidThisWeek, po
   else if (poPaid + inv.amount > po.amount) reasons.push('Total payments would exceed the PO amount');
   if (supplier && ['upi', 'account', 'ifsc'].some(k => inv[k] && clean(inv[k]) !== clean(supplier[k])))
     reasons.push('Payment details changed: call the saved number');
+    if (inv.amount > (s.autoPayLimit ?? Infinity)) reasons.push('Above your auto-pay limit');
   if (paidThisWeek + inv.amount > s.weeklyCap) reasons.push('Weekly limit exceeded');
   if (s.cashBalance - inv.amount < s.cashReserve) reasons.push('Cash reserve too low');
 
