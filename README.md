@@ -84,7 +84,7 @@ With the server running, `node reset.js` then `node test-race.js` checks that th
 - Prototype only: all payments are simulated and all data is made up.
 - One shared owner PIN, not user accounts.
 - Data is stored in local files, for a single running server.
-- Hindi and Marathi bill reading has not been measured.
+- Hindi and Marathi were tried on one typed sample bill each, not benchmarked.
 
 ## Planned
 
