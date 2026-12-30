@@ -1,3 +1,5 @@
+
+import SpendChart from './SpendChart.jsx';
 import Settings from './Settings.jsx';
 import Suppliers from './Suppliers.jsx';
 import Summary from './Summary.jsx';
@@ -96,6 +98,7 @@ export default function App({ onLogout }) {
         </header>
 
         <Summary bills={bills} />
+        <SpendChart bills={bills} />
         
         <section className="space-y-3 rounded-xl bg-white p-4 shadow">
           <h2 className="font-semibold">Upload supplier bill</h2>
