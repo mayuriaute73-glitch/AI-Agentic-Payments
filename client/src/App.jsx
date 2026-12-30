@@ -1,4 +1,3 @@
-
 import SpendChart from './SpendChart.jsx';
 import Settings from './Settings.jsx';
 import Suppliers from './Suppliers.jsx';
@@ -6,8 +5,17 @@ import Summary from './Summary.jsx';
 import AuditLog from './AuditLog.jsx';
 import { useEffect, useState } from 'react';
 import { apiFetch } from './api.js';
+import { NavLink, Navigate, Route, Routes } from 'react-router';
 
 const API = '/invoices';
+
+const PAGES = [
+  { path: '/', label: 'Dashboard' },
+  { path: '/invoices', label: 'Invoices' },
+  { path: '/suppliers', label: 'Suppliers & POs' },
+  { path: '/rules', label: 'Payment rules' },
+  { path: '/audit', label: 'Audit log' },
+];
 
 const STYLE = {
   PAY: 'bg-green-100 border-green-500',
@@ -86,20 +94,8 @@ export default function App({ onLogout }) {
     }
   }
 
-  return (
-    <div className="min-h-screen bg-slate-50 p-4 text-slate-800">
-      <div className="mx-auto max-w-2xl space-y-4">
-        <header className="relative">
-          <button onClick={onLogout} className="absolute right-0 top-0 rounded border px-3 py-1 text-sm">
-            Log out
-          </button>
-          <h1 className="text-2xl font-bold">MunshiGuard AI</h1>
-          <p className="text-sm">AI reads. Code decides. Owner approves. Demo data only.</p>
-        </header>
-
-        <Summary bills={bills} />
-        <SpendChart bills={bills} />
-        
+  const invoices = (
+    <>
         <section className="space-y-3 rounded-xl bg-white p-4 shadow">
           <h2 className="font-semibold">Upload supplier bill</h2>
           <label className="block cursor-pointer rounded-xl border-2 border-dashed border-indigo-400 bg-indigo-50 p-6 text-center hover:bg-indigo-100">
@@ -156,10 +152,40 @@ export default function App({ onLogout }) {
             </div>
           ))}
         </section>
-                <Suppliers />
-                <Settings />
-        <AuditLog />
-      </div>
+    </>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-800 md:flex">
+      <aside className="bg-slate-900 p-4 text-white md:min-h-screen md:w-56 md:shrink-0">
+        <h1 className="text-xl font-bold">MunshiGuard AI</h1>
+        <p className="mb-4 text-xs text-slate-300">Demo data. Mock payments only.</p>
+        <nav className="flex flex-wrap gap-1 md:flex-col">
+          {PAGES.map(page => (
+            <NavLink key={page.path} to={page.path} end
+              className={({ isActive }) =>
+                `rounded px-3 py-2 text-sm ${isActive ? 'bg-indigo-600' : 'hover:bg-slate-700'}`}>
+              {page.label}
+            </NavLink>
+          ))}
+          <button onClick={onLogout} className="rounded px-3 py-2 text-left text-sm hover:bg-slate-700">
+            Log out
+          </button>
+        </nav>
+      </aside>
+
+      <main className="min-w-0 flex-1 p-4">
+        <div className="mx-auto max-w-3xl space-y-4">
+          <Routes>
+            <Route path="/" element={<><Summary bills={bills} /><SpendChart bills={bills} /></>} />
+            <Route path="/invoices" element={invoices} />
+            <Route path="/suppliers" element={<Suppliers />} />
+            <Route path="/rules" element={<Settings />} />
+            <Route path="/audit" element={<AuditLog />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+      </main>
     </div>
   );
 }
