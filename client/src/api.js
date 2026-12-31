@@ -1,4 +1,4 @@
-const BASE = 'http://localhost:3000/api';
+const BASE = '/api';
 
 // All requests go through here, so the login token is added in one place
 export async function apiFetch(path, options = {}) {

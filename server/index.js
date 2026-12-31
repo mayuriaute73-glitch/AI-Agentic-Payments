@@ -75,4 +75,6 @@ addMasterRoutes(app, requireOwner);
 addSettingsRoutes(app, requireOwner);
 addCorrectionRoutes(app, requireOwner);
 addAssistantRoutes(app, requireOwner);
-app.listen(3000, () => console.log('Server on http://localhost:3000'));
+app.use(express.static('../client/dist'));
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log('Server on port ' + PORT));

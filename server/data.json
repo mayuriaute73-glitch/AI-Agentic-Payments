@@ -2,60 +2,23 @@
   "suppliers": [
     {
       "name": "Sharma Traders",
-      "upi": "sharma@okaxis"
+      "upi": "sharma@okaxis",
+      "phone": "9876543210"
     }
   ],
   "pos": [
     {
       "poNo": "PO-55",
       "supplier": "Sharma Traders",
-      "amount": 9000
+      "amount": 17000
     }
   ],
-  "payments": [
-    {
-      "supplier": "Sharma Traders",
-      "invoiceNo": "ST-101",
-      "amount": 8450,
-      "payee": "sharma@okaxis",
-      "ref": "MOCK-1798366443045",
-      "at": 1798366443045
-    },
-    {
-      "supplier": "Sharma Traders",
-      "invoiceNo": "ST-102",
-      "amount": 8450,
-      "payee": "sharma@okaxis",
-      "ref": "MOCK-1798366561177",
-      "at": 1798366561177
-    }
-  ],
-  "log": [
-    {
-      "id": 1798366443045,
-      "supplier": "Sharma Traders",
-      "invoiceNo": "ST-101",
-      "amount": 8450,
-      "decision": "PAY",
-      "reasons": [
-        "All checks passed"
-      ]
-    },
-    {
-      "id": 1798366483119,
-      "supplier": "Sharma Traders",
-      "invoiceNo": "ST-102",
-      "amount": 8450,
-      "decision": "APPROVED",
-      "reasons": [
-        "Payment details changed: call the saved number"
-      ]
-    }
-  ],
+  "payments": [],
+  "log": [],
   "settings": {
     "minConfidence": 0.8,
     "weeklyCap": 50000,
-    "cashBalance": 83100,
+    "cashBalance": 100000,
     "cashReserve": 20000
   }
 }
