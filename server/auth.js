@@ -3,9 +3,11 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { audit } from './audit.js';
+import { MongoClient } from 'mongodb';
 
-const FILE = 'users.json';
-const getUser = () => (fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : null);
+const users = new MongoClient(process.env.MONGODB_URI).db('munshiguard').collection('users');
+let owner = await users.findOne({ _id: 'owner' });
+const getUser = () => owner;
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)
   throw new Error('Add JWT_SECRET (at least 32 characters) to server/.env');
@@ -45,7 +47,8 @@ export function addAuthRoutes(app) {
     const { name, email, password } = parsed.data;
     const user = { id: Date.now(), name, email, passwordHash: await bcrypt.hash(password, 12) };
     try {
-      fs.writeFileSync(FILE, JSON.stringify(user, null, 2), { flag: 'wx' }); // fails if it exists
+    await users.insertOne({ ...user, _id: 'owner' });
+    owner = user;
     } catch {
       return res.status(409).json({ error: 'An owner account already exists' });
     }
