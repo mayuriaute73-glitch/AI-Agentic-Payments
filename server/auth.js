@@ -18,7 +18,7 @@ const registerSchema = z.object({
   password: z.string().min(8, 'Password needs at least 8 characters').max(72)
 });
 
-const makeToken = user => jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '8h' });
+const makeToken = user => jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
 let wrongTries = 0;
 let lockedUntil = 0;
